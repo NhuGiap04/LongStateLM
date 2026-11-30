@@ -7,7 +7,6 @@ import hashlib
 import json
 import shutil
 import sys
-from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from pathlib import Path
@@ -113,7 +112,7 @@ def setup_tau2(root):
     write_json(root / "golden_ids.json", golden_ids)
 
 
-def setup_coding(root, with_archives):
+def setup_coding(root):
     swe = {
         "Verified": "78f471bf655a3137b2e8a75af1501690ec009ec3",
         "Multilingual": "846e647b9f33c0b51b739d005d13d85493c9af09",
@@ -133,14 +132,13 @@ def setup_coding(root, with_archives):
     with questions.open(encoding="utf-8", newline="") as stream:
         expect_count(list(csv.DictReader(stream, delimiter="\t")), 824, "FRAMES")
 
-    if with_archives:
-        revision = "7131e4375048a0e408a8fb404b5f499d726b695b"
-        download(f"https://codeload.github.com/harbor-framework/terminal-bench-2-1/tar.gz/{revision}",
-                 terminal / "tasks.tar.gz")
-        corpus = "https://inference.mlcommons-storage.org/frames-benchmark-dataset/doc_html"
-        download(f"{corpus}/docs.tar.gz", frames / "docs.tar.gz", etag="994551fd1a8455f22fa3b5f68f0d8d40")
-        download(f"{corpus}/url_mapping.json", frames / "url_mapping.json",
-                 etag="abe078da480c5f3014f7f375dc9d396c")
+    revision = "7131e4375048a0e408a8fb404b5f499d726b695b"
+    download(f"https://codeload.github.com/harbor-framework/terminal-bench-2-1/tar.gz/{revision}",
+             terminal / "tasks.tar.gz")
+    corpus = "https://inference.mlcommons-storage.org/frames-benchmark-dataset/doc_html"
+    download(f"{corpus}/docs.tar.gz", frames / "docs.tar.gz", etag="994551fd1a8455f22fa3b5f68f0d8d40")
+    download(f"{corpus}/url_mapping.json", frames / "url_mapping.json",
+             etag="abe078da480c5f3014f7f375dc9d396c")
 
     setup_tau2(root / "tau2-bench")
     bfcl = root / "bfclv3-long-context"
@@ -153,33 +151,7 @@ def setup_coding(root, with_archives):
         raise ValueError("BFCLv3 task and reference IDs differ")
 
 
-def setup_omni_subset(pool, screening, out):
-    problems = defaultdict(list)
-    for row in read_jsonl(pool):
-        problems[row["problem"]].append(row)
-    screened = index_rows(read_jsonl(screening), "problem")
-    unknown = screened.keys() - problems.keys()
-    if unknown:
-        raise ValueError(f"{len(unknown)} screening rows do not match the pinned Omni-MATH pool")
-    selected = []
-    for problem, row in screened.items():
-        attempts, correct = row["num_attempts"], row["num_correct"]
-        if type(attempts) is not int or type(correct) is not int or not 0 <= correct <= attempts:
-            raise ValueError("Omni-MATH screening counts must be nonnegative integers with correct <= attempts")
-        if attempts != 256 or correct != 0:
-            continue
-        matches = problems[problem]
-        if "source" in row:
-            matches = [match for match in matches if match["source"] == row["source"]]
-        if not matches or len({match["answer"] for match in matches}) != 1:
-            raise ValueError(f"Supply the matching source for the ambiguous Omni-MATH problem {problem[:80]!r}")
-        selected.append(matches[0])
-    if not selected:
-        raise ValueError("Omni-MATH screening includes no problems with zero correct answers in 256 attempts")
-    write_jsonl(out, selected)
-
-
-def setup_math(root, omni_screening):
+def setup_math(root):
     for dataset, filename in (
         ("aime-2025", "aime.json"),
         ("hmmt-nov-2025", "hmmt_2025_nov.json"),
@@ -216,11 +188,8 @@ def setup_math(root, omni_screening):
 
     hf("nvidia/AceReason-Math", "a5cc41c5ecfc1d4a6571f98ade92d7fec100b2a8", "math.jsonl",
        root / "acereason-math" / "train.jsonl")
-    omni = root / "omni-math"
-    pool = hf("KbsdJames/Omni-MATH", "40ba231d8f16e29ecd40e6407e2c8640145a8f62", "test.jsonl",
-              omni / "pool.jsonl")
-    if omni_screening:
-        setup_omni_subset(pool, omni_screening, omni / "hard.jsonl")
+    hf("KbsdJames/Omni-MATH", "40ba231d8f16e29ecd40e6407e2c8640145a8f62", "test.jsonl",
+       root / "omni-math" / "pool.jsonl")
 
 
 def setup_widesearch(root):
@@ -265,32 +234,19 @@ def setup_search(root):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("suite", choices=("all", "coding", "math", "search"))
-    parser.add_argument("--output", type=Path, default=DATA_DIR, help="dataset root (default: beside dataset.py)")
-    parser.add_argument("--with-archives", action="store_true",
-                        help="include Terminal-Bench task files and the frozen FRAMES corpus")
-    parser.add_argument("--omni-screening", type=Path,
-                        help="JSONL with problem, num_attempts, and num_correct from the RC base-model screen")
+    parser = argparse.ArgumentParser(prog="setup.sh", description=__doc__)
+    parser.add_argument("--output", type=Path, default=DATA_DIR, metavar="PATH",
+                        help="folder for the downloaded datasets (default: data/)")
     args = parser.parse_args()
-    if args.with_archives and args.suite not in {"all", "coding"}:
-        parser.error("--with-archives requires the all or coding suite")
-    if args.omni_screening and args.suite not in {"all", "math"}:
-        parser.error("--omni-screening requires the all or math suite")
-    if args.omni_screening and not args.omni_screening.is_file():
-        parser.error(f"Cannot read Omni-MATH screening file {args.omni_screening}")
 
     try:
-        if args.suite in {"all", "coding"}:
-            setup_coding(args.output / "coding", args.with_archives)
-        if args.suite in {"all", "math"}:
-            setup_math(args.output / "math", args.omni_screening)
-        if args.suite in {"all", "search"}:
-            setup_search(args.output / "search")
+        setup_coding(args.output / "coding")
+        setup_math(args.output / "math")
+        setup_search(args.output / "search")
     except (OSError, ValueError, KeyError) as exc:
         print(f"Data setup failed: {exc}", file=sys.stderr)
         return 1
-    print(f"Prepared {args.suite} data in {args.output.resolve()}")
+    print(f"Prepared all datasets in {args.output.resolve()}")
     return 0
 
 
