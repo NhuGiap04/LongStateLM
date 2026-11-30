@@ -1,0 +1,6 @@
+[submodule "third_party/rc"]
+	path = third_party/rc
+	url = https://github.com/IanYHWu/rc.git
+[submodule "third_party/cabeza"]
+	path = third_party/cabeza
+	url = https://github.com/qhjqhj00/cabeza.git
