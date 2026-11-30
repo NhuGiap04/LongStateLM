@@ -2,7 +2,7 @@
 
 ## 1. Objective
 
-**Selective Plan Updates with Recall (SPUR)** studies whether taking steps toward a plan makes a long-horizon agent less likely to revise its next action when earlier evidence warrants a change, even with the full interaction history available. The goal is to distinguish failures to find decisive evidence from failures to act on it, then help agents revise plans selectively.
+**Selective Plan Updates with Recall (SPUR)** studies how taking steps toward a plan affects a long-horizon agent’s use of earlier evidence. When a later observation makes that evidence decisive, we test whether the agent keeps or revises its next action appropriately with the full interaction history available. We examine both whether the agent finds the relevant evidence and how it acts once that evidence is highlighted.
 
 ### Example
 
