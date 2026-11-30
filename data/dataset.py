@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Prepare the coding, math, and English information-search datasets for SPUR."""
+"""Prepare the benchmark datasets for SPUR."""
 
 import argparse
 import csv
@@ -233,6 +233,15 @@ def setup_search(root):
     setup_widesearch(root / "ws")
 
 
+def setup_memoryarena(root):
+    revision = "da1a37c8b19280e18627ca01cf368195a5e1d92e"
+    path = hf("ZexueHe/memoryarena", revision, "group_travel_planner/data.jsonl",
+              root / "group_travel_planner" / "test.jsonl")
+    tasks = read_jsonl(path)
+    expect_count(tasks, 270, "MemoryArena Group Travel Planner")
+    index_rows(tasks, "id")
+
+
 def main():
     parser = argparse.ArgumentParser(prog="setup.sh", description=__doc__)
     parser.add_argument("--output", type=Path, default=DATA_DIR, metavar="PATH",
@@ -243,6 +252,7 @@ def main():
         setup_coding(args.output / "coding")
         setup_math(args.output / "math")
         setup_search(args.output / "search")
+        setup_memoryarena(args.output / "memoryarena")
     except (OSError, ValueError, KeyError) as exc:
         print(f"Data setup failed: {exc}", file=sys.stderr)
         return 1

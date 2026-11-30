@@ -10,18 +10,19 @@ The script downloads the coding, math, and English search datasets into `data/` 
 
 ## Coding and interactive tasks
 
-| Dataset | Output under `data/coding/` |
+| Dataset | Output   |
 | --- | --- |
-| SWE-bench Verified | `swe-bench-verified/test.parquet` (500 issues) |
-| SWE-bench Multilingual | `swe-bench-multilingual/test.parquet` (300 issues) |
-| Terminal-Bench 2.1 | `terminal-bench-2.1/` (89 tasks and the task archive) |
-| FRAMES | `frames/` (824 questions, the frozen English Wikipedia corpus, and its URL mapping) |
-| τ²-bench v0.2.0 | `tau2-bench/domains/` and `tau2-bench/golden_ids.json` (50 airline, 114 retail, 20 telecom) |
-| BFCLv3 long context | `bfclv3-long-context/` (200 episodes and reference outputs) |
+| SWE-bench Verified | `coding/swe-bench-verified/test.parquet` (500 issues) |
+| SWE-bench Multilingual | `coding/swe-bench-multilingual/test.parquet` (300 issues) |
+| Terminal-Bench 2.1 | `coding/terminal-bench-2.1/` (89 tasks and the task archive) |
+| FRAMES | `coding/frames/` (824 questions, the frozen English Wikipedia corpus, and its URL mapping) |
+| τ²-bench v0.2.0 | `coding/tau2-bench/domains/` and `coding/tau2-bench/golden_ids.json` (50 airline, 114 retail, 20 telecom) |
+| BFCLv3 long context | `coding/bfclv3-long-context/` (200 episodes and reference outputs) |
+| MemoryArena Group Travel Planner | `memoryarena/group_travel_planner/test.jsonl` (270 tasks) |
 
 ## Math
 
-| Dataset | Output under `data/math/` |
+| Dataset | Output |
 | --- | --- |
 | AIME 2025 | `aime-2025/test.json` (30 problems) |
 | HMMT November 2025 | `hmmt-nov-2025/test.json` (30 problems) |
@@ -34,7 +35,7 @@ The hard Omni-MATH subset requires a separate model evaluation. Setup downloads 
 
 ## English information search
 
-| Dataset | Output under `data/search/` |
+| Dataset | Output |
 | --- | --- |
 | BrowseComp | `bc/eval.jsonl` (SAM’s 200-question English sample) |
 | Humanity’s Last Exam | `hle/eval.jsonl` (200 text-only questions, seed `2027`) and `hle/text_pool.jsonl` |
