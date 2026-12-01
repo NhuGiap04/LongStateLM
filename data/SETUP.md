@@ -18,7 +18,7 @@ The script downloads the coding, math, and English search datasets into `data/` 
 | FRAMES | `coding/frames/` (824 questions, the frozen English Wikipedia corpus, and its URL mapping) |
 | τ²-bench v0.2.0 | `coding/tau2-bench/domains/` and `coding/tau2-bench/golden_ids.json` (50 airline, 114 retail, 20 telecom) |
 | BFCLv3 long context | `coding/bfclv3-long-context/` (200 episodes and reference outputs) |
-| MemoryArena Group Travel Planner | `memoryarena/group_travel_planner/test.jsonl` (270 tasks) |
+| MemoryArena Group Travel Planner | `memoryarena/group_travel_planner/test.jsonl` (270 tasks) and `memoryarena/travelplanner/` (the 45 TravelPlanner train queries and reference tables they build on) |
 
 ## Math
 

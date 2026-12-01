@@ -241,6 +241,13 @@ def setup_memoryarena(root):
     expect_count(tasks, 270, "MemoryArena Group Travel Planner")
     index_rows(tasks, "id")
 
+    # Group Travel Planner base queries are the TravelPlanner train queries; the
+    # reference tables hold the listings the agent's searches return.
+    revision = "c0edcef5486863c597a7a070c0fa1860430c6343"
+    for filename in ("train.csv", "train_ref_info.jsonl"):
+        hf("osunlp/TravelPlanner", revision, filename, root / "travelplanner" / filename)
+    expect_count(read_jsonl(root / "travelplanner" / "train_ref_info.jsonl"), 45, "TravelPlanner train")
+
 
 def main():
     parser = argparse.ArgumentParser(prog="setup.sh", description=__doc__)
